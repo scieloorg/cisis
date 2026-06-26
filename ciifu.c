@@ -52,6 +52,20 @@ int ifupd_wrnmsg=1;
 #if !CICPP
 #if SHTEST
 static char shtest[CIMPL+1];
+static char *shtest_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
 #endif /* SHTEST */
 #endif /* CICPP */
 
@@ -1652,7 +1666,7 @@ int endup;
 #if MULTI_IF
 	if (DBXnetws != MONONETS && mfn1 > 0) {
 #if SHTEST
-printf("0."); gets(shtest);
+printf("0."); shtest_gets(shtest,sizeof(shtest));
 if (shtest[0]=='.') system(shtest+1);
 #endif /* SHTEST */
 	    INVMAP *lastinvp=DBXifmap;
@@ -1664,7 +1678,7 @@ if (shtest[0]=='.') system(shtest+1);
 	       invsetup() does not load the .cnt again! */
 	    if (lastinvp) cntread(dbxp,NULL,NULL,NULL); /* load .cnt from locked IF */
 #if SHTEST
-printf("1."); gets(shtest);
+printf("1."); shtest_gets(shtest,sizeof(shtest));
 if (shtest[0]=='.') system(shtest+1);
 #endif /* SHTEST */
 	}
@@ -1963,7 +1977,7 @@ fprintf(stderr,"+++ name=%s irecs/itell/irang=%"_LD_"/%"_LD_"/%"_LD_" \n",
 #endif /* MULTI_IF */
 
 #if SHTEST
-printf("2."); gets(shtest);
+printf("2."); shtest_gets(shtest,sizeof(shtest));
 if (shtest[0]=='.') system(shtest+1);
 #endif /* SHTEST */
 

@@ -20,9 +20,21 @@ void erro();
 
 char line[16*BUFSIZ+1];
 
-void main(argc,argv)
-int argc;
-char *argv[];
+static char *splitm_stdin_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
+int main(int argc, char *argv[])
 {
     FILE *fp;
     char filn[64+1];
@@ -32,10 +44,10 @@ char *argv[];
     if (argc > 1) {
 	if (sscanf(argv[1],"%ld",&skipl) != 1)
 	    erro("fatal: ",argv[1]);
-	while (skipl-- > 0) gets(line);
+	while (skipl-- > 0) if (!splitm_stdin_gets(line,sizeof(line))) break;
     }
 
-    p=gets(line);
+    p=splitm_stdin_gets(line,sizeof(line));
     count=0;
 
     while (p) {
@@ -43,7 +55,7 @@ char *argv[];
 	if (strncmp(line,"/******",7))
 	    erro("not 7 aster: ",line);
 
-	gets(line); sscanf(line,"%s",filn);
+	splitm_stdin_gets(line,sizeof(line)); sscanf(line,"%s",filn);
 	if (argc > 2) {
 	    for (q=filn; *q ; q++)
 		if (*q == '.') {
@@ -62,9 +74,9 @@ char *argv[];
 #endif
 	if (fp == NULL)
 	    erro("Open error: ",filn);
-	gets(line); /* 2nd aster line */
+	splitm_stdin_gets(line,sizeof(line)); /* 2nd aster line */
 
-        while ((p=gets(line)) != NULL) {
+        while ((p=splitm_stdin_gets(line,sizeof(line))) != NULL) {
 	    if (strncmp(line,"}/******",8) == 0) {    /* final crlf missing */
 		fprintf(fp,"}\n");
 		count++;

@@ -273,7 +273,7 @@ char *typ;
 	if (multrace)
 	    printf("<L> Database %s is locked by another user\n",DBXname);
 #if SHTEST
-	printf(".."); if (*gets(shtest)) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxilock/shtest");
+	printf(".."); if (shtest_gets(shtest,sizeof(shtest)) && *shtest) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxilock/shtest");
 #endif
 	return(RCLOCK);
     }
@@ -322,7 +322,7 @@ char *typ;
 	if (multrace)
 	    printf("<U> Database %s is locked by another user\n",DBXname);
 #if SHTEST
-	printf(".."); if (*gets(shtest)) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxilock/shtest");
+	printf(".."); if (shtest_gets(shtest,sizeof(shtest)) && *shtest) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxilock/shtest");
 #endif
 	return(RCLOCK);
     }
@@ -1465,11 +1465,45 @@ char *filnamp;
     }
 #endif
 
+#if UNIX
+    {
+        char tmpbuf[CIMPL+1];
+        char *dirp=NULL;
+        int fdtmp;
+
+        if (dirtmp && (strcmp(dirtmp,"CI_TEMPDIR") == 0 || strcmp(dirtmp,"ci_tempdir") == 0)) {
+            char *cip=dbxcipar(NULL,"CI_TEMPDIR",'=');
+            if (dbxcipok) dirp=cip;
+            else {
+                cip=dbxcipar(NULL,"ci_tempdir",'=');
+                if (dbxcipok) dirp=cip;
+            }
+        }
+        else if (dirtmp) dirp=dirtmp;
+
+        if (!dirp || !*dirp) dirp=getenv("TMPDIR");
+        if (!dirp || !*dirp) dirp=getenv("TMP");
+        if (!dirp || !*dirp) dirp=getenv("TEMP");
+        if (!dirp || !*dirp) dirp="/tmp";
+
+        if (snprintf(tmpbuf,sizeof(tmpbuf),"%s%scisisXXXXXX",dirp,
+                     (dirp[strlen(dirp)-1] == '/') ? "" : "/") >= (int)sizeof(tmpbuf))
+            return(NULL);
+
+        fdtmp=mkstemp(tmpbuf);
+        if (fdtmp < 0) return(NULL);
+        CLOSE(fdtmp);
+        p=tmpbuf;
+
+        len=strlen(p)+4; /* .ext */
+    }
+#else
     p=tmpnam(NULL);
 
     fp=fopen(p,"w"); if (fp) fclose(fp); else return(NULL);
 
     len=strlen(p)+4; /* .ext */
+#endif
 
 #if PC
     if (dirtmp) {

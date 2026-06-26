@@ -16,6 +16,20 @@ mkxrf.c         -       Make a .XRF MicroISIS file from its .MST data file
 #include "cisis.h"      /* CISIS Interface */
 #include "cirun.h"      /* runtime area and defines by AOT */
 
+static char *stdin_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
 #define EACHSKIP        2
 #define FIRSTCOMB       1
 #define FIRSTCOMP       64
@@ -27,9 +41,7 @@ mkxrf.c         -       Make a .XRF MicroISIS file from its .MST data file
 
 char ctlarea[BUFSIZ];
 
-void main(argc,argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
     RECSTRU *recp; /* mandatory for defines REC RDB MF0 MFR DIR, FIELDP */
 
@@ -87,7 +99,7 @@ char *argv[];
     printf("\n");
     prtcontrol(recp,dbnp);
     printf("\nok ?  ");
-    if (strcmp(gets(line),"ok")) fatal("ok expected");
+    if (!stdin_gets(line,sizeof(line)) || strcmp(line,"ok")) fatal("ok expected");
     printf("\n");
 
     nxtmfn=MF0nxtmfn;

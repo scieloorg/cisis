@@ -50,9 +50,7 @@
 #include "cirun.h"   /* CISIS Interface runtime declarations */
 #endif /* CIAPI */
 
-void main(argc,argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
     int rc;
 #if MXFUN

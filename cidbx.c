@@ -105,6 +105,20 @@ extern MY_ERROR_SYSTEM * errsys;
 #if !CICPP
 #if SHTEST
 static char shtest[CIMPL+1];
+static char *shtest_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
 #endif /* SHTEST */
 
 #if CNV_PCBINUM
@@ -338,7 +352,7 @@ char *typ;
 	    if (multrace)
 	        printf("<F> File %s (%s) is locked by another user\n",DBXname,typ);
 #if SHTEST
-	    printf(".."); if (*gets(shtest)) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxflock/shtest");
+	    printf(".."); if (shtest_gets(shtest,sizeof(shtest)) && *shtest) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxflock/shtest");
 #endif
 	    return(RCLOCK);
 	}
@@ -444,7 +458,7 @@ int times;
 	    if (multrace)
 	        printf("<W> Database %s is locked by another user\n",DBXname);
 #if SHTEST
-	    printf(".."); if (*gets(shtest)) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxwlock/shtest");
+	    printf(".."); if (shtest_gets(shtest,sizeof(shtest)) && *shtest) if (strcmp(shtest,"x")) system(shtest); else fatal("dbxwlock/shtest");
 #endif
 	    return(RCLOCK);
 	}

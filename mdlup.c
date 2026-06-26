@@ -8,6 +8,20 @@
 #include "cisis.h"       /* CISIS Interface */
 #include "cirun.h"       /* runtime area and defines by AOT */
 
+static char *stdin_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
 int argnext = 1;
 
 LONGX parmfrom=1,parmto=0,parmloop=1;
@@ -36,9 +50,7 @@ LONGX countdd = 0;
 LONGX countrr = 0;
 LONGX countcc = 0;
 
-void main(argc,argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
     RECSTRU *recp;
     TRMSTRU *trmp;
@@ -62,22 +74,22 @@ char *argv[];
     if (argc > argnext)
         dbnamep=argv[argnext++];
     else {
-        printf("input data base:  "); dbnamep=gets(dbname);
+        printf("input data base:  "); dbnamep=stdin_gets(dbname,sizeof(dbname));
     }
     if (argc > argnext)
         dbnupdp=argv[argnext++];
     else {
-        printf("update data base: "); dbnupdp=gets(dbnupd);
+        printf("update data base: "); dbnupdp=stdin_gets(dbnupd,sizeof(dbnupd));
     }
     if (argc > argnext)
         dbnoutp=argv[argnext++];
     else {
-        printf("output data base: "); dbnoutp=gets(dbnout);
+        printf("output data base: "); dbnoutp=stdin_gets(dbnout,sizeof(dbnout));
     }
     if (argc > argnext)
         dbnlogp=argv[argnext++];
     else {
-        printf("log data base:    "); dbnlogp=gets(dbnlog);
+        printf("log data base:    "); dbnlogp=stdin_gets(dbnlog,sizeof(dbnlog));
     }
 
 

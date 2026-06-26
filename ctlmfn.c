@@ -5,6 +5,20 @@
 #include "cisis.h"
 #include "cirun.h"
 
+static char *stdin_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
 #define M0BSIZ  sizeof(M0STRU)
 
 char line[CIMPL+1];
@@ -15,9 +29,7 @@ LONGX get(char *msg,LONGX def,LONGX min,LONGX max);
 LONGX get();
 #endif
 
-void main(argc,argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
     RECSTRU *recp;
     int fd;
@@ -68,7 +80,7 @@ char *argv[];
     printf("\n");
     prtcontrol(recp,dbnp);
     printf("\nok ?  ");
-    if (strcmp(gets(line),"ok")) fatal("ok expected");
+    if (!stdin_gets(line,sizeof(line)) || strcmp(line,"ok")) fatal("ok expected");
 
     LSEEK64(fd,0L,0); /* rewind */
     if (CIWRITE(fd,(char *)MFX,M0BSIZ) != M0BSIZ) fatal("write");
@@ -90,7 +102,7 @@ LONGX max;
 
     for (; ;) {
         printf("%s [%"_LD_"]: ",msg,def);
-        gets(line);
+        if (!stdin_gets(line,sizeof(line))) line[0]='\0';
         if (line[0] == '\0') {
             val=def;
             last=0;
@@ -110,4 +122,3 @@ LONGX max;
 
     return(val);
 }
-

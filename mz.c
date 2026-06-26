@@ -7,6 +7,20 @@
 #include "cisis.h"      /* CISIS Interface */
 #include "cirun.h"      /* runtime area and defines by AOT */
 
+static char *stdin_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
 #if RECGIZM
 #define MZGIZMO	1
 #endif
@@ -62,9 +76,7 @@ LONGX qtylk1,qtylk2;
 #endif
 
 
-void main(argc,argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 
 {
     TRMSTRU *trmp;
@@ -498,7 +510,7 @@ char *argv[];
 
 	        if (parmwait)
 	            if (count) {
-	                printf(".."); gets(line);
+	                printf(".."); stdin_gets(line,sizeof(line));
 			if (ISX(line) || strcmp(line,"/*") == 0) break;
 	                if (line[0]) { 
 printf("%s<=\n",line);			

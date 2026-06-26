@@ -18,6 +18,7 @@
 #else /* WIN32 */
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <unistd.h>
 #endif /* WIN32 */
 /* ------------------------------------------------------------ HEADER FILES */
 /* include "cisis.h" */

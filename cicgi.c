@@ -93,6 +93,40 @@ char *namp;
 #endif
 }
 
+static int cgi_copy_file_to_stream(filename,out)
+char *filename;
+FILE *out;
+{
+    FILE *fp;
+    char buffer[8192];
+    size_t nread;
+
+    if (!filename || !out) return(-1);
+    fp=fopen(filename,"rb");
+    if (!fp) return(-1);
+
+    while ((nread=fread(buffer,1,sizeof(buffer),fp)) > 0)
+        if (fwrite(buffer,1,nread,out) != nread) {
+            fclose(fp);
+            return(-1);
+        }
+
+    if (ferror(fp)) {
+        fclose(fp);
+        return(-1);
+    }
+
+    fclose(fp);
+    return(0);
+}
+
+static int cgi_remove_file(filename)
+char *filename;
+{
+    if (!filename) return(-1);
+    return(remove(filename));
+}
+
 #if CICG1
 
 #define CICGSRCH	1
@@ -1346,12 +1380,7 @@ if (cgitrace) for (srchi=0; srchi < srchsrch; srchi++) printf("--- 3. %d/%"_LD_"
 	    if (!ofp) continue;
 	    if (ofp == stdout) continue;
 	    fclose(ofp); ofp=stdout; /*(FILE *)NULL;*/
-#if PC
-	    sprintf(wka,"type %s",outfilnp);
-#else
-	    sprintf(wka,"cat %s",outfilnp);
-#endif
-	    system(wka);
+	    if (cgi_copy_file_to_stream(outfilnp,stdout) != 0) fatal(outfilnp);
 	    continue;
 	}
         if (strcmp(p,"del_of") == 0) {
@@ -1359,12 +1388,7 @@ if (cgitrace) for (srchi=0; srchi < srchsrch; srchi++) printf("--- 3. %d/%"_LD_"
 	    if (!outfiltt) continue;
 	    if (ofp) if (ofp != stdout) { fclose(ofp); ofp=stdout; /*(FILE *)NULL;*/ }
 	    outfiltt=0; 
-#if PC
-	    sprintf(wka,"del %s",outfilnp);
-#else
-	    sprintf(wka,"rm %s",outfilnp);
-#endif
-	    system(wka);
+	    if (cgi_remove_file(outfilnp) != 0 && cgitrace) printf("+++ delof failed=%s\n",outfilnp);
 	    continue;
 	}
         if (strcmp(p,"close_of") == 0) {
@@ -1705,11 +1729,11 @@ char *action;
 	       putenv(area);
 	       /* delete */
 #if PC
-	       sprintf(area,"del %s.$$$",p);
+               sprintf(area,"%s.$$$",p);
+               if (cgi_remove_file(area) != 0 && cgitrace) printf("+++ tmps del failed=%s\n",area);
 #else
-	       sprintf(area,"rm %s",p);
+               if (cgi_remove_file(p) != 0 && cgitrace) printf("+++ tmps del failed=%s\n",p);
 #endif
-	       system(area);
 	   }
        } 
 

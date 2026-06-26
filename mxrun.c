@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
-/* #include <ctype.h> */
+#include <ctype.h>
 
 #if 1
 #if CIAPI
@@ -581,4 +581,3 @@ int rc;
     exit(rc);
 #endif /* MXFUN */
 }
-

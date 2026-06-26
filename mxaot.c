@@ -12,6 +12,20 @@
 
 #include "mx.h"                     /* MX Program header file */
 
+static char *mx_stdin_gets(char *buffer, size_t size)
+{
+    size_t len;
+
+    if (!buffer || size == 0) return NULL;
+    if (!fgets(buffer, size, stdin)) return NULL;
+
+    len=strlen(buffer);
+    while (len && (buffer[len-1] == '\n' || buffer[len-1] == '\r'))
+        buffer[--len]='\0';
+
+    return buffer;
+}
+
 #define DIR_FILE 1                  /* list=directory */
 #if DIR_FILE
 #include <sys/types.h>
@@ -3270,7 +3284,7 @@ LOOP:
                 n=1;
                 if (parmtextp && !mxtext_found) n=0;
                 if (n) {
-                    printf(prompt1p); isxp=gets(line); p=isxp;
+                    printf(prompt1p); isxp=mx_stdin_gets(line,sizeof(line)); p=isxp;
                     if (ISX(p)) break;
                     if (p) if (*p) { if (mxbool(xmxp,p,dbnp)) MXEXIT(1); count=0; goto LOOP; }
                 }
@@ -3869,7 +3883,7 @@ if ((parmkpostings && TRMpost < TRMxytotp) && (TRMpost%parmkkeep2 != 0)) goto KL
                     n=1;
                     if (parmsyss) {
                         printf("%s\n",shp);
-                        printf(prompt1p); isxp=gets(line); q=isxp;
+                        printf(prompt1p); isxp=mx_stdin_gets(line,sizeof(line)); q=isxp;
                         if (ISX(q)) n=0;
                     }
                     if (n) system(shp);
@@ -4077,7 +4091,7 @@ if ((parmkpostings && TRMpost < TRMxytotp) && (TRMpost%parmkkeep2 != 0)) goto KL
 
     if (parmwait && boolqryp != NULL) {
         do {
-            printf(prompt2p); isxp=gets(line); p=isxp;
+            printf(prompt2p); isxp=mx_stdin_gets(line,sizeof(line)); p=isxp;
             if (!p) break;
         } while (!*p);
         if (ISX(p) || !p)
